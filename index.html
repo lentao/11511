@@ -198,6 +198,37 @@ textarea{resize:vertical;min-height:65px;}
   .section-body{display:block!important;}
   .sidebar,.main-grid{display:block;}
   .collapsed .section-body{display:block!important;}
+  /* Evitar que los bloques se corten entre páginas */
+.section-card,
+.dish-info-card,
+.summary-card,
+.precio-card,
+.notes-card {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* Evitar cortes dentro de filas */
+tr, td, th {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* Forzar que cada sección empiece bien si no entra completa */
+.section-card {
+  page-break-before: auto;
+  page-break-after: auto;
+}
+
+/* Mejor manejo general del documento */
+body {
+  page-break-inside: avoid;
+}
+
+/* Opcional: márgenes más limpios en PDF */
+@page {
+  margin: 12mm;
+}
 }
 </style>
 </head>
