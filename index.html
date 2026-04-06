@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Calculadora Logan 🍽️</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #faf6ef;
+  --warm-white: #fff9f2;
+  --charcoal: #1a1814;
+  --brown: #4a2e1a;
+  --amber: #c8720a;
+  --amber-light: #e8901f;
+  --gold: #d4a853;
+  --rust: #c0442a;
+  --border: #e0d5c5;
+  --shadow: rgba(74,46,26,0.12);
+  --text: #2d2318;
+  --muted: #7a6a58;
+  --wa-green: #25D366;
+  --wa-dark: #128C7E;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+header{
+  background:var(--charcoal);color:var(--cream);
+  padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  border-bottom:3px solid var(--amber);
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:44px;height:44px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.logo-text h1{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;line-height:1;}
+.logo-text span{font-size:0.68rem;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;font-weight:500;}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-header{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;transition:all 0.2s;white-space:nowrap;}
+.btn-print{background:transparent;color:var(--cream);border:1.5px solid var(--gold);}
+.btn-print:hover{background:var(--gold);color:var(--charcoal);}
+.btn-reset{background:var(--rust);color:white;}
+.btn-reset:hover{background:#a03520;}
+
+/* ── CONTAINER ── */
+.container{max-width:1300px;margin:0 auto;padding:20px 16px 40px;}
+
+/* ── DISH INFO ── */
+.dish-info-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 12px var(--shadow);}
+.card-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--brown);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+label{display:block;font-size:0.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;}
+input[type="text"],input[type="number"],select,textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:0.92rem;color:var(--text);background:white;
+  transition:border-color 0.2s;outline:none;-webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(200,114,10,0.1);}
+textarea{resize:vertical;min-height:65px;}
+
+/* ── GRID ── */
+.main-grid{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;}
+
+/* ── SECTION CARDS ── */
+.section-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 2px 12px var(--shadow);animation:fadeUp 0.3s ease both;}
+.section-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;border-bottom:1.5px solid var(--border);transition:background 0.2s;-webkit-tap-highlight-color:transparent;}
+.section-header:hover,.section-header:active{background:rgba(200,114,10,0.04);}
+.section-title{display:flex;align-items:center;gap:10px;min-width:0;}
+.section-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.section-name{font-family:'Playfair Display',serif;font-size:0.95rem;font-weight:700;color:var(--brown);}
+.section-subtitle{font-size:0.7rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.section-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.section-total-badge{font-size:0.82rem;font-weight:700;color:var(--amber);background:rgba(200,114,10,0.08);padding:3px 10px;border-radius:20px;white-space:nowrap;}
+.chevron{font-size:11px;color:var(--muted);transition:transform 0.25s;}
+.section-body{padding:16px 18px;}
+.collapsed .section-body{display:none;}
+.collapsed .chevron{transform:rotate(-90deg);}
+
+/* ── MOBILE TABLE → CARDS ── */
+.items-table{width:100%;border-collapse:collapse;font-size:0.88rem;margin-bottom:12px;}
+.items-table th{text-align:left;font-size:0.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;padding:0 8px 8px;border-bottom:1.5px solid var(--border);}
+.items-table th.right{text-align:right;}
+.items-table td{padding:5px 8px;vertical-align:middle;}
+.items-table tr:not(:last-child) td{border-bottom:1px solid #f0e8dc;}
+.items-table input[type="text"],.items-table input[type="number"],.items-table select{font-size:0.84rem;padding:7px 9px;}
+.item-total{font-weight:600;color:var(--brown);text-align:right;white-space:nowrap;min-width:70px;}
+.btn-delete{background:none;border:none;cursor:pointer;color:#ccc;font-size:15px;padding:4px 5px;border-radius:4px;transition:color 0.2s,background 0.2s;-webkit-tap-highlight-color:transparent;}
+.btn-delete:hover,.btn-delete:active{color:var(--rust);background:#fff0ee;}
+.btn-add{display:flex;align-items:center;gap:6px;background:none;border:1.5px dashed var(--border);color:var(--amber);font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;padding:8px 13px;border-radius:6px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;}
+.btn-add:hover,.btn-add:active{border-color:var(--amber);background:rgba(200,114,10,0.05);}
+.merma-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.merma-row label{margin:0;white-space:nowrap;}
+.merma-row input{max-width:72px;}
+.merma-note{font-size:0.73rem;color:var(--muted);font-style:italic;}
+
+/* ── MOBILE ITEM CARDS (small screens) ── */
+.mobile-item{background:white;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;position:relative;}
+.mobile-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.mobile-item-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mobile-item-fields.three{grid-template-columns:1fr 1fr 1fr;}
+.mobile-item-total{margin-top:8px;padding-top:8px;border-top:1px solid #f0e8dc;display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;}
+.mobile-item-total .lbl{color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;}
+.mobile-item-total .val{font-weight:700;color:var(--amber);}
+
+/* ── SIDEBAR ── */
+.sidebar{position:sticky;top:78px;}
+.summary-card{background:var(--charcoal);color:var(--cream);border-radius:12px;overflow:hidden;box-shadow:0 4px 24px var(--shadow);margin-bottom:16px;}
+.summary-header{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.summary-header h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;}
+.summary-header p{font-size:0.7rem;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.summary-body{padding:16px 20px;}
+.summary-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.87rem;}
+.summary-line:last-child{border-bottom:none;}
+.summary-line .lbl{color:rgba(255,255,255,0.65);display:flex;align-items:center;gap:6px;}
+.summary-line .val{font-weight:600;color:var(--gold);}
+.summary-divider{height:1px;background:rgba(255,255,255,0.15);margin:10px 0;}
+.total-costo{display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;}
+.total-costo .tl{font-size:0.78rem;color:rgba(255,255,255,0.6);}
+.total-costo .tv{font-size:1.5rem;font-weight:700;color:#fff;font-family:'Playfair Display',serif;}
+
+/* ── PRECIO ── */
+.precio-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:0 2px 12px var(--shadow);margin-bottom:16px;}
+.precio-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.precio-row label{min-width:120px;margin:0;font-size:0.72rem;}
+.precio-row input{max-width:90px;}
+.precio-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+.result-box{background:white;border:1.5px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.result-box.highlight{background:var(--amber);border-color:var(--amber);color:white;grid-column:1/-1;}
+.result-box .rb-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);font-weight:600;margin-bottom:3px;}
+.result-box.highlight .rb-label{color:rgba(255,255,255,0.85);}
+.result-box .rb-value{font-size:1.05rem;font-weight:700;color:var(--brown);font-family:'Playfair Display',serif;}
+.result-box.highlight .rb-value{color:white;font-size:1.25rem;}
+
+/* ── WHATSAPP BUTTONS ── */
+.wa-section{background:var(--warm-white);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:0 2px 12px var(--shadow);margin-bottom:16px;}
+.wa-section h3{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--brown);margin-bottom:4px;}
+.wa-section p{font-size:0.75rem;color:var(--muted);margin-bottom:14px;}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border:none;border-radius:9px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.9rem;transition:all 0.2s;text-decoration:none;margin-bottom:8px;-webkit-tap-highlight-color:transparent;}
+.wa-btn-client{background:var(--wa-green);color:white;}
+.wa-btn-client:hover,.wa-btn-client:active{background:#1da850;transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,211,102,0.35);}
+.wa-btn-admin{background:var(--wa-dark);color:white;}
+.wa-btn-admin:hover,.wa-btn-admin:active{background:#0e6b60;transform:translateY(-1px);box-shadow:0 4px 12px rgba(18,140,126,0.35);}
+.wa-icon{font-size:18px;}
+.wa-label{display:flex;flex-direction:column;align-items:flex-start;text-align:left;}
+.wa-label small{font-size:0.67rem;font-weight:400;opacity:0.85;}
+
+/* ── NOTES ── */
+.notes-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:0 2px 12px var(--shadow);}
+
+/* ── COLOR BADGES ── */
+.ic-materia{background:#fff3e0;}
+.ic-utensilios{background:#e8f5e9;}
+.ic-personal{background:#e3f2fd;}
+.ic-mano{background:#f3e5f5;}
+.ic-gastos{background:#fafafa;}
+.ic-otros{background:#fce4ec;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.section-card:nth-child(1){animation-delay:0.04s;}
+.section-card:nth-child(2){animation-delay:0.08s;}
+.section-card:nth-child(3){animation-delay:0.12s;}
+.section-card:nth-child(4){animation-delay:0.16s;}
+.section-card:nth-child(5){animation-delay:0.20s;}
+.section-card:nth-child(6){animation-delay:0.24s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .main-grid{grid-template-columns:1fr;}
+  .sidebar{position:static;top:auto;}
+}
+@media(max-width:600px){
+  header{padding:12px 14px;}
+  .logo-text h1{font-size:1.25rem;}
+  .btn-header{padding:7px 10px;font-size:0.75rem;}
+  .container{padding:14px 12px 60px;}
+  .dish-info-card,.section-body,.precio-card,.wa-section,.notes-card,.summary-body{padding:14px;}
+  .info-grid{grid-template-columns:1fr 1fr;}
+  /* Hide desktop table, show mobile cards */
+  .items-table{display:none;}
+  .mobile-items{display:block;}
+  .section-name{font-size:0.88rem;}
+  .section-subtitle{display:none;}
+  .section-header{padding:12px 14px;}
+}
+@media(min-width:601px){
+  .mobile-items{display:none;}
+}
+
+/* ── PRINT ── */
+@media print{
+  header{position:static;background:#1a1814!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .btn-header,.btn-add,.btn-delete,.wa-section{display:none!important;}
+  .section-body{display:block!important;}
+  .sidebar,.main-grid{display:block;}
+  .collapsed .section-body{display:block!important;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🍽️</div>
+    <div class="logo-text">
+      <h1>Calculadora Logan</h1>
+      <span>Presupuesto de Comidas Pro</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-header btn-print" onclick="window.print()">🖨️ PDF</button>
+    <button class="btn-header btn-reset" onclick="resetAll()">↺ Reset</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- INFO DEL PLATO -->
+  <div class="dish-info-card">
+    <div class="card-title">📋 Información del Plato</div>
+    <div class="info-grid">
+      <div>
+        <label>Nombre del Plato</label>
+        <input type="text" id="dish-name" placeholder="Ej: Lomo Saltado" oninput="saveState()">
+      </div>
+      <div>
+        <label>Categoría</label>
+        <select id="dish-category" onchange="saveState()">
+          <option value="">Seleccionar...</option>
+          <option>Entrada</option><option>Plato de Fondo</option><option>Postre</option>
+          <option>Bebida</option><option>Menú Completo</option><option>Bocadito / Snack</option>
+          <option>Pastelería</option><option>Otro</option>
+        </select>
+      </div>
+      <div>
+        <label>N° de Porciones</label>
+        <input type="number" id="porciones" value="1" min="1" step="1" oninput="calcAll();saveState()">
+      </div>
+      <div>
+        <label>Fecha</label>
+        <input type="text" id="fecha" placeholder="dd/mm/aaaa" oninput="saveState()">
+      </div>
+      <div>
+        <label>Chef / Responsable</label>
+        <input type="text" id="chef-name" placeholder="Nombre" oninput="saveState()">
+      </div>
+      <div>
+        <label>Moneda</label>
+        <select id="moneda" onchange="calcAll();saveState()">
+          <option value="S/">S/ (Soles)</option>
+          <option value="$">$ (Dólares)</option>
+          <option value="€">€ (Euros)</option>
+          <option value="COP">COP</option>
+          <option value="MXN">MXN</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div id="sections-container">
+
+      <!-- 1. MATERIA PRIMA -->
+      <div class="section-card" id="sec-materia">
+        <div class="section-header" onclick="toggleSection('sec-materia')">
+          <div class="section-title">
+            <div class="section-icon ic-materia">🌽</div>
+            <div>
+              <div class="section-name">Materia Prima</div>
+              <div class="section-subtitle">Ingredientes y insumos principales</div>
+            </div>
+          </div>
+          <div class="section-right">
+            <span class="section-total-badge" id="badge-materia">S/ 0.00</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <!-- Desktop table -->
+          <table class="items-table">
+            <thead><tr>
+              <th style="width:28%">Ingrediente</th>
+              <th style="width:13%">Cant.</th>
+              <th style="width:13%">Unidad</th>
+              <th style="width:18%" class="right">Costo Unit.</th>
+              <th style="width:15%" class="right">Total</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="body-materia"></tbody>
+          </table>
+          <!-- Mobile cards -->
+          <div class="mobile-items" id="mobile-body-materia"></div>
+          <button class="btn-add" onclick="addRow('materia')">＋ Agregar ingrediente</button>
+          <div class="merma-row">
+            <label>% Merma</label>
+            <input type="number" id="merma-pct" value="10" min="0" max="100" step="0.5" oninput="calcAll();saveState()">
+            <span style="font-size:0.8rem;color:var(--muted);">%</span>
+            <span class="merma-note">Se suma al costo de materia prima</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. UTENSILIOS -->
+      <div class="section-card" id="sec-utensilios">
+        <div class="section-header" onclick="toggleSection('sec-utensilios')">
+          <div class="section-title">
+            <div class="section-icon ic-utensilios">🔪</div>
+            <div>
+              <div class="section-name">Utensilios y Equipos</div>
+              <div class="section-subtitle">Depreciación y uso</div>
+            </div>
+          </div>
+          <div class="section-right">
+            <span class="section-total-badge" id="badge-utensilios">S/ 0.00</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <table class="items-table">
+            <thead><tr>
+              <th style="width:38%">Utensilio / Equipo</th>
+              <th style="width:18%">Cantidad</th>
+              <th style="width:22%" class="right">Costo Unit.</th>
+              <th style="width:15%" class="right">Total</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="body-utensilios"></tbody>
+          </table>
+          <div class="mobile-items" id="mobile-body-utensilios"></div>
+          <button class="btn-add" onclick="addRowSimple('utensilios')">＋ Agregar utensilio</button>
+        </div>
+      </div>
+
+      <!-- 3. PERSONAL -->
+      <div class="section-card" id="sec-personal">
+        <div class="section-header" onclick="toggleSection('sec-personal')">
+          <div class="section-title">
+            <div class="section-icon ic-personal">👨‍🍳</div>
+            <div>
+              <div class="section-name">Personal</div>
+              <div class="section-subtitle">Salarios y equipo</div>
+            </div>
+          </div>
+          <div class="section-right">
+            <span class="section-total-badge" id="badge-personal">S/ 0.00</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <table class="items-table">
+            <thead><tr>
+              <th style="width:28%">Cargo / Rol</th>
+              <th style="width:13%">Personas</th>
+              <th style="width:13%">Horas</th>
+              <th style="width:19%" class="right">Tarifa/h</th>
+              <th style="width:15%" class="right">Total</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="body-personal"></tbody>
+          </table>
+          <div class="mobile-items" id="mobile-body-personal"></div>
+          <button class="btn-add" onclick="addRowPersonal()">＋ Agregar personal</button>
+        </div>
+      </div>
+
+      <!-- 4. MANO DE OBRA -->
+      <div class="section-card" id="sec-mano">
+        <div class="section-header" onclick="toggleSection('sec-mano')">
+          <div class="section-title">
+            <div class="section-icon ic-mano">⚙️</div>
+            <div>
+              <div class="section-name">Mano de Obra Indirecta</div>
+              <div class="section-subtitle">Limpieza, delivery, mantenimiento</div>
+            </div>
+          </div>
+          <div class="section-right">
+            <span class="section-total-badge" id="badge-mano">S/ 0.00</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <table class="items-table">
+            <thead><tr>
+              <th style="width:38%">Concepto</th>
+              <th style="width:18%">Cantidad</th>
+              <th style="width:22%" class="right">Costo Unit.</th>
+              <th style="width:15%" class="right">Total</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="body-mano"></tbody>
+          </table>
+          <div class="mobile-items" id="mobile-body-mano"></div>
+          <button class="btn-add" onclick="addRowSimple('mano')">＋ Agregar concepto</button>
+        </div>
+      </div>
+
+      <!-- 5. GASTOS GENERALES -->
+      <div class="section-card" id="sec-gastos">
+        <div class="section-header" onclick="toggleSection('sec-gastos')">
+          <div class="section-title">
+            <div class="section-icon ic-gastos">💡</div>
+            <div>
+              <div class="section-name">Gastos Generales</div>
+              <div class="section-subtitle">Energía, agua, gas, packaging…</div>
+            </div>
+          </div>
+          <div class="section-right">
+            <span class="section-total-badge" id="badge-gastos">S/ 0.00</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <table class="items-table">
+            <thead><tr>
+              <th style="width:38%">Concepto</th>
+              <th style="width:18%">Cantidad</th>
+              <th style="width:22%" class="right">Costo Unit.</th>
+              <th style="width:15%" class="right">Total</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="body-gastos"></tbody>
+          </table>
+          <div class="mobile-items" id="mobile-body-gastos"></div>
+          <button class="btn-add" onclick="addRowSimple('gastos')">＋ Agregar gasto</button>
+        </div>
+      </div>
+
+      <!-- 6. OTROS -->
+      <div class="section-card" id="sec-otros">
+        <div class="section-header" onclick="toggleSection('sec-otros')">
+          <div class="section-title">
+            <div class="section-icon ic-otros">📦</div>
+            <div>
+              <div class="section-name">Otros Costos</div>
+              <div class="section-subtitle">Marketing, transporte, certificaciones</div>
+            </div>
+          </div>
+          <div class="section-right">
+            <span class="section-total-badge" id="badge-otros">S/ 0.00</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <table class="items-table">
+            <thead><tr>
+              <th style="width:38%">Concepto</th>
+              <th style="width:18%">Cantidad</th>
+              <th style="width:22%" class="right">Costo Unit.</th>
+              <th style="width:15%" class="right">Total</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="body-otros"></tbody>
+          </table>
+          <div class="mobile-items" id="mobile-body-otros"></div>
+          <button class="btn-add" onclick="addRowSimple('otros')">＋ Agregar concepto</button>
+        </div>
+      </div>
+
+    </div><!-- /sections-container -->
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- RESUMEN -->
+      <div class="summary-card">
+        <div class="summary-header">
+          <h3>Resumen de Costos</h3>
+          <p>Por Porción · Automático</p>
+        </div>
+        <div class="summary-body">
+          <div class="summary-line"><span class="lbl">🌽 Materia prima</span><span class="val" id="sum-materia">S/ 0.00</span></div>
+          <div class="summary-line"><span class="lbl" style="color:rgba(255,255,255,0.45);font-size:0.78rem;padding-left:14px;">↳ + Merma (<span id="sum-merma-pct">10</span>%)</span><span class="val" id="sum-merma" style="color:#e8901f;">S/ 0.00</span></div>
+          <div class="summary-line"><span class="lbl">🔪 Utensilios</span><span class="val" id="sum-utensilios">S/ 0.00</span></div>
+          <div class="summary-line"><span class="lbl">👨‍🍳 Personal</span><span class="val" id="sum-personal">S/ 0.00</span></div>
+          <div class="summary-line"><span class="lbl">⚙️ Mano de obra</span><span class="val" id="sum-mano">S/ 0.00</span></div>
+          <div class="summary-line"><span class="lbl">💡 Gastos generales</span><span class="val" id="sum-gastos">S/ 0.00</span></div>
+          <div class="summary-line"><span class="lbl">📦 Otros</span><span class="val" id="sum-otros">S/ 0.00</span></div>
+          <div class="summary-divider"></div>
+          <div class="total-costo">
+            <span class="tl">COSTO TOTAL / PORCIÓN</span>
+            <span class="tv" id="sum-total">S/ 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRECIO DE VENTA -->
+      <div class="precio-card">
+        <div class="card-title">💰 Precio de Venta</div>
+        <div class="precio-row">
+          <label>% Ganancia</label>
+          <input type="number" id="margen-pct" value="30" min="0" max="1000" step="1" oninput="calcAll();saveState()">
+          <span style="font-size:0.82rem;color:var(--muted);">%</span>
+        </div>
+        <div class="precio-row">
+          <label>% Impuesto (IGV/IVA)</label>
+          <input type="number" id="igv-pct" value="18" min="0" max="100" step="0.5" oninput="calcAll();saveState()">
+          <span style="font-size:0.82rem;color:var(--muted);">%</span>
+        </div>
+        <div class="precio-result-grid">
+          <div class="result-box">
+            <div class="rb-label">Costo Total</div>
+            <div class="rb-value" id="rb-costo">S/ 0.00</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-label">Ganancia</div>
+            <div class="rb-value" id="rb-ganancia">S/ 0.00</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-label">Subtotal</div>
+            <div class="rb-value" id="rb-subtotal">S/ 0.00</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-label">Impuesto</div>
+            <div class="rb-value" id="rb-igv">S/ 0.00</div>
+          </div>
+          <div class="result-box highlight">
+            <div class="rb-label">PRECIO SUGERIDO DE VENTA</div>
+            <div class="rb-value" id="rb-pvp">S/ 0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP -->
+      <div class="wa-section">
+        <h3>📲 Compartir por WhatsApp</h3>
+        <p>Dos versiones: una para el cliente, otra para ti.</p>
+
+        <button class="wa-btn wa-btn-client" onclick="sendWA('client')">
+          <span class="wa-icon">💬</span>
+          <div class="wa-label">
+            Enviar al Cliente
+            <small>Precio, descripción y propuesta</small>
+          </div>
+        </button>
+
+        <button class="wa-btn wa-btn-admin" onclick="sendWA('admin')">
+          <span class="wa-icon">🔐</span>
+          <div class="wa-label">
+            Enviar al Admin / Dueño
+            <small>Desglose completo con todos los costos</small>
+          </div>
+        </button>
+      </div>
+
+      <!-- NOTAS -->
+      <div class="notes-card">
+        <div class="card-title" style="margin-bottom:12px;">📝 Notas</div>
+        <textarea id="notas" placeholder="Observaciones, variantes, alergenos, etc." oninput="saveState()"></textarea>
+      </div>
+
+    </div><!-- /sidebar -->
+  </div><!-- /main-grid -->
+</div>
+
+<script>
+// =====================================================
+// STATE
+// =====================================================
+const ROWS = {materia:[],utensilios:[],personal:[],mano:[],gastos:[],otros:[]};
+let rowCounter = 0;
+
+function sym(){ return document.getElementById('moneda').value; }
+function fmt(n){ return sym()+' '+parseFloat(n||0).toFixed(2); }
+function v(id){ return document.getElementById(id).value; }
+function isMobile(){ return window.innerWidth <= 600; }
+
+// =====================================================
+// ROW BUILDERS
+// =====================================================
+const UNITS = ['kg','g','lt','ml','unid','pza','taza','cda','cdta','porción'];
+
+function addRow(section, data){
+  const id = ++rowCounter;
+  const d = data||{name:'',qty:'',unit:'kg',cost:''};
+  ROWS[section].push({id});
+
+  // Desktop row
+  const tbody = document.getElementById('body-'+section);
+  const tr = document.createElement('tr');
+  tr.id='row-'+id; tr.className='item-row';
+  tr.innerHTML=`
+    <td><input type="text" placeholder="Ingrediente" value="${esc(d.name)}" oninput="syncMobile(${id},'materia');saveState()"></td>
+    <td><input type="number" placeholder="0" value="${d.qty}" min="0" step="0.01" oninput="calcRow(${id});syncMobile(${id},'materia');saveState()"></td>
+    <td><select oninput="calcRow(${id});saveState()" style="font-size:0.83rem;padding:7px 7px;">
+      ${UNITS.map(u=>`<option${u===d.unit?' selected':''}>${u}</option>`).join('')}
+    </select></td>
+    <td><input type="number" placeholder="0.00" value="${d.cost}" min="0" step="0.01" oninput="calcRow(${id});syncMobile(${id},'materia');saveState()"></td>
+    <td class="item-total" id="t-${id}">-</td>
+    <td><button class="btn-delete" onclick="delRow('${section}',${id})">✕</button></td>`;
+  tbody.appendChild(tr);
+
+  // Mobile card
+  buildMobileCard(id, section, 'materia', d);
+  calcAll();
+}
+
+function addRowSimple(section, data){
+  const id = ++rowCounter;
+  const d = data||{name:'',qty:'1',cost:''};
+  ROWS[section].push({id});
+
+  const tbody = document.getElementById('body-'+section);
+  const tr = document.createElement('tr');
+  tr.id='row-'+id; tr.className='item-row';
+  tr.innerHTML=`
+    <td><input type="text" placeholder="Descripción" value="${esc(d.name)}" oninput="syncMobile(${id},'${section}');saveState()"></td>
+    <td><input type="number" placeholder="1" value="${d.qty}" min="0" step="0.01" oninput="calcRow(${id});syncMobile(${id},'${section}');saveState()"></td>
+    <td><input type="number" placeholder="0.00" value="${d.cost}" min="0" step="0.01" oninput="calcRow(${id});syncMobile(${id},'${section}');saveState()"></td>
+    <td class="item-total" id="t-${id}">-</td>
+    <td><button class="btn-delete" onclick="delRow('${section}',${id})">✕</button></td>`;
+  tbody.appendChild(tr);
+
+  buildMobileCard(id, section, 'simple', d);
+  calcAll();
+}
+
+function addRowPersonal(data){
+  const id = ++rowCounter;
+  const d = data||{name:'',people:'1',hours:'1',rate:''};
+  ROWS.personal.push({id});
+
+  const tbody = document.getElementById('body-personal');
+  const tr = document.createElement('tr');
+  tr.id='row-'+id; tr.className='item-row';
+  tr.innerHTML=`
+    <td><input type="text" placeholder="Cargo" value="${esc(d.name)}" oninput="syncMobile(${id},'personal');saveState()"></td>
+    <td><input type="number" placeholder="1" value="${d.people}" min="1" step="1" oninput="calcRow(${id});syncMobile(${id},'personal');saveState()"></td>
+    <td><input type="number" placeholder="1" value="${d.hours}" min="0" step="0.5" oninput="calcRow(${id});syncMobile(${id},'personal');saveState()"></td>
+    <td><input type="number" placeholder="0.00" value="${d.rate}" min="0" step="0.01" oninput="calcRow(${id});syncMobile(${id},'personal');saveState()"></td>
+    <td class="item-total" id="t-${id}">-</td>
+    <td><button class="btn-delete" onclick="delRow('personal',${id})">✕</button></td>`;
+  tbody.appendChild(tr);
+
+  buildMobileCard(id, 'personal', 'personal', d);
+  calcAll();
+}
+
+function buildMobileCard(id, section, type, d){
+  const container = document.getElementById('mobile-body-'+section);
+  const card = document.createElement('div');
+  card.className='mobile-item'; card.id='mcard-'+id;
+
+  let fieldsHtml='';
+  if(type==='materia'){
+    fieldsHtml=`
+      <div class="mobile-item-fields three">
+        <div><label>Cantidad</label><input type="number" placeholder="0" value="${d.qty}" min="0" step="0.01" oninput="syncDesktop(${id},0,'${section}');calcRow(${id});saveState()"></div>
+        <div><label>Unidad</label><select oninput="syncDesktopSelect(${id},2,'${section}');calcRow(${id});saveState()">
+          ${UNITS.map(u=>`<option${u===d.unit?' selected':''}>${u}</option>`).join('')}
+        </select></div>
+        <div><label>Costo Unit.</label><input type="number" placeholder="0.00" value="${d.cost}" min="0" step="0.01" oninput="syncDesktop(${id},1,'${section}');calcRow(${id});saveState()"></div>
+      </div>`;
+  } else if(type==='simple'){
+    fieldsHtml=`
+      <div class="mobile-item-fields">
+        <div><label>Cantidad</label><input type="number" placeholder="1" value="${d.qty}" min="0" step="0.01" oninput="syncDesktop(${id},0,'${section}');calcRow(${id});saveState()"></div>
+        <div><label>Costo Unit.</label><input type="number" placeholder="0.00" value="${d.cost}" min="0" step="0.01" oninput="syncDesktop(${id},1,'${section}');calcRow(${id});saveState()"></div>
+      </div>`;
+  } else if(type==='personal'){
+    fieldsHtml=`
+      <div class="mobile-item-fields three">
+        <div><label>Personas</label><input type="number" placeholder="1" value="${d.people}" min="1" step="1" oninput="syncDesktop(${id},0,'personal');calcRow(${id});saveState()"></div>
+        <div><label>Horas</label><input type="number" placeholder="1" value="${d.hours}" min="0" step="0.5" oninput="syncDesktop(${id},1,'personal');calcRow(${id});saveState()"></div>
+        <div><label>Tarifa/h</label><input type="number" placeholder="0.00" value="${d.rate}" min="0" step="0.01" oninput="syncDesktop(${id},2,'personal');calcRow(${id});saveState()"></div>
+      </div>`;
+  }
+
+  card.innerHTML=`
+    <div class="mobile-item-header">
+      <div style="flex:1;margin-right:8px;">
+        <label>Nombre</label>
+        <input type="text" placeholder="Descripción" value="${esc(d.name)}" oninput="syncDesktopText(${id},'${section}',this.value);saveState()">
+      </div>
+      <button class="btn-delete" onclick="delRow('${section}',${id})" style="margin-top:18px;">✕</button>
+    </div>
+    ${fieldsHtml}
+    <div class="mobile-item-total">
+      <span class="lbl">Total</span>
+      <span class="val" id="mt-${id}">-</span>
+    </div>`;
+  container.appendChild(card);
+}
+
+function syncDesktop(id, numIndex, section){
+  const mcard = document.getElementById('mcard-'+id);
+  const drow = document.getElementById('row-'+id);
+  if(!mcard||!drow) return;
+  const mInputs = mcard.querySelectorAll('input[type="number"]');
+  const dInputs = drow.querySelectorAll('input[type="number"]');
+  if(mInputs[numIndex] && dInputs[numIndex]) dInputs[numIndex].value = mInputs[numIndex].value;
+}
+function syncDesktopSelect(id, colIndex, section){
+  const mcard = document.getElementById('mcard-'+id);
+  const drow = document.getElementById('row-'+id);
+  if(!mcard||!drow) return;
+  const mSel = mcard.querySelector('select');
+  const dSel = drow.querySelector('select');
+  if(mSel&&dSel) dSel.value = mSel.value;
+}
+function syncDesktopText(id, section, val){
+  const drow = document.getElementById('row-'+id);
+  if(!drow) return;
+  const txt = drow.querySelector('input[type="text"]');
+  if(txt) txt.value = val;
+}
+function syncMobile(id, section){
+  const mcard = document.getElementById('mcard-'+id);
+  const drow = document.getElementById('row-'+id);
+  if(!mcard||!drow) return;
+  const mTotal = document.getElementById('mt-'+id);
+  const dTotal = document.getElementById('t-'+id);
+  if(mTotal&&dTotal) mTotal.textContent = dTotal.textContent;
+}
+
+function delRow(section, id){
+  const tr = document.getElementById('row-'+id);
+  const mc = document.getElementById('mcard-'+id);
+  if(tr) tr.remove();
+  if(mc) mc.remove();
+  ROWS[section]=ROWS[section].filter(r=>r.id!==id);
+  calcAll(); saveState();
+}
+
+function esc(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+// =====================================================
+// CALC
+// =====================================================
+function getRowTotal(tr){
+  const inputs = tr.querySelectorAll('input[type="number"]');
+  if(!inputs.length) return 0;
+  const vals = [...inputs].map(i=>parseFloat(i.value)||0);
+  if(vals.length===2) return vals[0]*vals[1];
+  if(vals.length===3) return vals[0]*vals[1]*vals[2];
+  return vals[0]*vals[vals.length-1];
+}
+
+function calcRow(id){
+  const tr = document.getElementById('row-'+id);
+  if(!tr) return;
+  const total = getRowTotal(tr);
+  const dtCell = document.getElementById('t-'+id);
+  if(dtCell) dtCell.textContent = fmt(total);
+  const mtCell = document.getElementById('mt-'+id);
+  if(mtCell) mtCell.textContent = fmt(total);
+}
+
+function sectionTotal(section){
+  let sum=0;
+  document.getElementById('body-'+section).querySelectorAll('tr').forEach(tr=>{ sum+=getRowTotal(tr); });
+  return sum;
+}
+
+function calcAll(){
+  const porciones = Math.max(1, parseFloat(v('porciones'))||1);
+  const mermaPct  = parseFloat(v('merma-pct'))||0;
+  const margenPct = parseFloat(v('margen-pct'))||0;
+  const igvPct    = parseFloat(v('igv-pct'))||0;
+
+  ['materia','utensilios','personal','mano','gastos','otros'].forEach(s=>{
+    document.getElementById('body-'+s).querySelectorAll('tr').forEach(tr=>{
+      calcRow(parseInt(tr.id.replace('row-','')));
+    });
+  });
+
+  const matBruto = sectionTotal('materia')/porciones;
+  const mermaVal = matBruto*(mermaPct/100);
+  const mat  = matBruto+mermaVal;
+  const ut   = sectionTotal('utensilios')/porciones;
+  const per  = sectionTotal('personal')/porciones;
+  const mano = sectionTotal('mano')/porciones;
+  const gas  = sectionTotal('gastos')/porciones;
+  const otros= sectionTotal('otros')/porciones;
+  const total= mat+ut+per+mano+gas+otros;
+  const ganancia  = total*(margenPct/100);
+  const subtotal  = total+ganancia;
+  const igv       = subtotal*(igvPct/100);
+  const pvp       = subtotal+igv;
+
+  // Badges
+  document.getElementById('badge-materia').textContent   = fmt(sectionTotal('materia'));
+  document.getElementById('badge-utensilios').textContent= fmt(sectionTotal('utensilios'));
+  document.getElementById('badge-personal').textContent  = fmt(sectionTotal('personal'));
+  document.getElementById('badge-mano').textContent      = fmt(sectionTotal('mano'));
+  document.getElementById('badge-gastos').textContent    = fmt(sectionTotal('gastos'));
+  document.getElementById('badge-otros').textContent     = fmt(sectionTotal('otros'));
+
+  // Summary
+  document.getElementById('sum-materia').textContent    = fmt(matBruto);
+  document.getElementById('sum-merma').textContent      = '+ '+fmt(mermaVal);
+  document.getElementById('sum-merma-pct').textContent  = mermaPct;
+  document.getElementById('sum-utensilios').textContent = fmt(ut);
+  document.getElementById('sum-personal').textContent   = fmt(per);
+  document.getElementById('sum-mano').textContent       = fmt(mano);
+  document.getElementById('sum-gastos').textContent     = fmt(gas);
+  document.getElementById('sum-otros').textContent      = fmt(otros);
+  document.getElementById('sum-total').textContent      = fmt(total);
+
+  // Precio
+  document.getElementById('rb-costo').textContent    = fmt(total);
+  document.getElementById('rb-ganancia').textContent = fmt(ganancia);
+  document.getElementById('rb-subtotal').textContent = fmt(subtotal);
+  document.getElementById('rb-igv').textContent      = fmt(igv);
+  document.getElementById('rb-pvp').textContent      = fmt(pvp);
+
+  // Store globals for WA
+  window._calc = {porciones,mermaPct,margenPct,igvPct,mat,ut,per,mano,gas,otros,total,ganancia,subtotal,igv,pvp,matBruto,mermaVal};
+}
+
+// =====================================================
+// WHATSAPP
+// =====================================================
+function getIngredients(){
+  const rows=[];
+  document.getElementById('body-materia').querySelectorAll('tr').forEach(tr=>{
+    const inp = tr.querySelectorAll('input,select');
+    if(inp[0]&&inp[0].value) rows.push(inp[0].value);
+  });
+  return rows;
+}
+
+function sendWA(type){
+  const c = window._calc || {};
+  const dish   = v('dish-name')||'(sin nombre)';
+  const cat    = v('dish-category')||'';
+  const chef   = v('chef-name')||'';
+  const fecha  = v('fecha')||'';
+  const notas  = v('notas')||'';
+  const porciones = parseInt(v('porciones'))||1;
+  const curr   = sym();
+  const pvp    = parseFloat((c.pvp||0).toFixed(2));
+  const ingrs  = getIngredients();
+
+  let msg='';
+
+  if(type==='client'){
+    // MENSAJE CLIENTE — con labia y solo lo que necesita saber
+    const porText = porciones>1 ? ` (${porciones} porciones)` : '';
+    msg =
+`🍽️ *COTIZACIÓN — ${dish.toUpperCase()}*${cat ? ' | '+cat : ''}
+━━━━━━━━━━━━━━━━━━━━━━
+Hola! 👋 Aquí te comparto la propuesta que preparamos con mucho cariño.
+
+✨ *¿Qué incluye?*
+Elaboramos este plato con ingredientes frescos y de calidad${ingrs.length?', incluyendo: '+ingrs.slice(0,5).join(', ')+(ingrs.length>5?' y más...':''):''}.
+Cada detalle está cuidado para que la experiencia sea simplemente deliciosa. 😋
+
+💰 *Precio de venta:*
+👉 *${curr} ${pvp.toFixed(2)}* por porción${porText}
+${porciones>1?'💵 Total estimado: *'+curr+' '+(pvp*porciones).toFixed(2)+'*\n':''}
+${notas?'📝 *Nota:* '+notas+'\n':''}
+📅 Fecha: ${fecha||'—'}
+${chef?'👨‍🍳 Preparado por: '+chef:''}
+
+━━━━━━━━━━━━━━━━━━━━━━
+¿Te animas? 🚀 ¡Cuéntanos y coordinamos los detalles!
+_Calculadora Logan 🍽️_`;
+
+  } else {
+    // MENSAJE ADMIN — desglose completo
+    const tot = c.total||0;
+    msg =
+`🔐 *INFORME COMPLETO — CALCULADORA LOGAN*
+━━━━━━━━━━━━━━━━━━━━━━
+📋 *Plato:* ${dish}${cat?' ('+cat+')':''}
+📅 *Fecha:* ${fecha||'—'}
+👨‍🍳 *Chef:* ${chef||'—'}
+🍽️ *Porciones:* ${porciones}
+
+━━━━━━━━━━━━━━━━━━━━━━
+💸 *DESGLOSE DE COSTOS (por porción)*
+
+🌽 Mat. prima bruta:   ${curr} ${(c.matBruto||0).toFixed(2)}
+🗑️  + Merma (${c.mermaPct||0}%):        ${curr} ${(c.mermaVal||0).toFixed(2)}
+🔪 Utensilios:         ${curr} ${(c.ut||0).toFixed(2)}
+👨‍🍳 Personal:          ${curr} ${(c.per||0).toFixed(2)}
+⚙️  Mano de obra:      ${curr} ${(c.mano||0).toFixed(2)}
+💡 Gastos generales:   ${curr} ${(c.gas||0).toFixed(2)}
+📦 Otros costos:       ${curr} ${(c.otros||0).toFixed(2)}
+
+📊 *COSTO TOTAL:* ${curr} ${(tot).toFixed(2)}
+
+━━━━━━━━━━━━━━━━━━━━━━
+📈 *PRECIO DE VENTA*
+
+💹 Margen ganancia (${c.margenPct||0}%): +${curr} ${(c.ganancia||0).toFixed(2)}
+   Subtotal:           ${curr} ${(c.subtotal||0).toFixed(2)}
+🏛️  Impuesto (${c.igvPct||0}%):         +${curr} ${(c.igv||0).toFixed(2)}
+
+✅ *PRECIO SUGERIDO:   ${curr} ${(c.pvp||0).toFixed(2)} / porción*
+${porciones>1?'📦 Total x'+porciones+' porciones:  '+curr+' '+((c.pvp||0)*porciones).toFixed(2)+'\n':''}
+━━━━━━━━━━━━━━━━━━━━━━
+${notas?'📝 Notas: '+notas+'\n':''}
+_Calculadora Logan 🍽️_`;
+  }
+
+  const url = 'https://wa.me/?text='+encodeURIComponent(msg);
+  window.open(url,'_blank');
+}
+
+// =====================================================
+// TOGGLE
+// =====================================================
+function toggleSection(id){
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+// =====================================================
+// SAVE / LOAD
+// =====================================================
+function getState(){
+  const state={
+    dishName:v('dish-name'), dishCat:v('dish-category'),
+    porciones:v('porciones'), fecha:v('fecha'), chef:v('chef-name'),
+    moneda:v('moneda'), mermaPct:v('merma-pct'),
+    margenPct:v('margen-pct'), igvPct:v('igv-pct'), notas:v('notas'),
+    rows:{}
+  };
+  ['materia','utensilios','personal','mano','gastos','otros'].forEach(s=>{
+    state.rows[s]=[];
+    document.getElementById('body-'+s).querySelectorAll('tr').forEach(tr=>{
+      state.rows[s].push([...tr.querySelectorAll('input,select')].map(i=>i.value));
+    });
+  });
+  return state;
+}
+function saveState(){
+  try{ localStorage.setItem('logan_v2',JSON.stringify(getState())); }catch(e){}
+  calcAll();
+}
+function setVal(id,val){ document.getElementById(id).value=val; }
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem('logan_v2');
+    if(!raw){ loadDefaults(); return; }
+    const s=JSON.parse(raw);
+    setVal('dish-name',s.dishName||'');
+    setVal('dish-category',s.dishCat||'');
+    setVal('porciones',s.porciones||1);
+    setVal('fecha',s.fecha||'');
+    setVal('chef-name',s.chef||'');
+    setVal('moneda',s.moneda||'S/');
+    setVal('merma-pct',s.mermaPct??10);
+    setVal('margen-pct',s.margenPct??30);
+    setVal('igv-pct',s.igvPct??18);
+    setVal('notas',s.notas||'');
+    const r=s.rows||{};
+    (r.materia||[]).forEach(row=>addRow('materia',{name:row[0],qty:row[1],unit:row[2]||'kg',cost:row[3]}));
+    (r.utensilios||[]).forEach(row=>addRowSimple('utensilios',{name:row[0],qty:row[1],cost:row[2]}));
+    (r.personal||[]).forEach(row=>addRowPersonal({name:row[0],people:row[1],hours:row[2],rate:row[3]}));
+    (r.mano||[]).forEach(row=>addRowSimple('mano',{name:row[0],qty:row[1],cost:row[2]}));
+    (r.gastos||[]).forEach(row=>addRowSimple('gastos',{name:row[0],qty:row[1],cost:row[2]}));
+    (r.otros||[]).forEach(row=>addRowSimple('otros',{name:row[0],qty:row[1],cost:row[2]}));
+    calcAll();
+  }catch(e){ loadDefaults(); }
+}
+
+function loadDefaults(){
+  setVal('fecha',new Date().toLocaleDateString('es-PE'));
+  addRow('materia',{name:'Arroz',qty:'0.2',unit:'kg',cost:'3.50'});
+  addRow('materia',{name:'Leche evaporada',qty:'0.5',unit:'lt',cost:'4.00'});
+  addRowSimple('utensilios',{name:'Depreciación olla',qty:'1',cost:'0.50'});
+  addRowPersonal({name:'Chef',people:'1',hours:'0.5',rate:'15.00'});
+  addRowSimple('mano',{name:'Limpieza cocina',qty:'1',cost:'2.00'});
+  addRowSimple('gastos',{name:'Gas / energía',qty:'1',cost:'1.50'});
+  calcAll();
+}
+
+function resetAll(){
+  if(!confirm('¿Reiniciar todo? Se perderán los datos actuales.')) return;
+  localStorage.removeItem('logan_v2');
+  ['materia','utensilios','personal','mano','gastos','otros'].forEach(s=>{
+    document.getElementById('body-'+s).innerHTML='';
+    document.getElementById('mobile-body-'+s).innerHTML='';
+    ROWS[s]=[];
+  });
+  ['dish-name','dish-category','fecha','chef-name','notas'].forEach(id=>setVal(id,''));
+  setVal('porciones',1); setVal('merma-pct',10);
+  setVal('margen-pct',30); setVal('igv-pct',18);
+  loadDefaults();
+}
+
+window.addEventListener('DOMContentLoaded', loadState);
+</script>
+</body>
+</html>
